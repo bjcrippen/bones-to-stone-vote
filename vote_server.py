@@ -184,6 +184,40 @@ def poll():
         return jsonify(view)
 
 
+def vote_option(payload: dict) -> str:
+    for key in ("option", "choice", "artwork"):
+        value = payload.get(key)
+        if value:
+            return str(value)
+    return ""
+
+
+@app.route("/api/vote", methods=["GET", "POST", "OPTIONS"])
+def vote():
+    if request.method == "OPTIONS":
+        return ("", 204)
+    ip = client_ip()
+    with LOCK:
+        data = read_json(POLL_PATH)
+        if not isinstance(data.get("votes"), dict):
+            data = {"votes": {}}
+        if request.method == "GET":
+            return jsonify(poll_view(data, ip))
+        payload = request.get_json(silent=True) or {}
+        option = vote_option(payload)
+        if option not in POLL_CHOICES:
+            return jsonify({"error": "unknown option"}), 400
+        if ip in data["votes"]:
+            view = poll_view(data, ip)
+            view["accepted"] = False
+            return jsonify(view)
+        data["votes"][ip] = option
+        write_json(POLL_PATH, data)
+        view = poll_view(data, ip)
+        view["accepted"] = True
+        return jsonify(view)
+
+
 @app.get("/health")
 def health():
     return jsonify({"ok": True})
