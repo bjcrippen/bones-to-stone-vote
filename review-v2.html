@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bones to Stone — itch.io draft review v2</title>
+  <script>
+    (function () {
+      var page = location.href.split("#")[0].split("?")[0];
+      var seen = null;
+      function hashOf(text) {
+        var hash = 2166136261;
+        for (var i = 0; i < text.length; i++) {
+          hash ^= text.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        return (hash >>> 0).toString(16) + ":" + text.length;
+      }
+      function check() {
+        fetch(page + "?watch=" + Date.now(), { cache: "no-store" })
+          .then(function (response) { return response.text(); })
+          .then(function (body) {
+            var stamp = hashOf(body);
+            if (seen === null) {
+              seen = stamp;
+              return;
+            }
+            if (stamp !== seen) location.reload();
+          })
+          .catch(function () {});
+      }
+      check();
+      setInterval(check, 2500);
+    })();
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #1b1712;
+      color: #f3ead7;
+    }
+    main {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 28px 40px 72px;
+    }
+    .status {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 6px 12px;
+      border: 1px solid #c4a46a;
+      color: #c4a46a;
+      font-family: Segoe UI, sans-serif;
+      font-size: 16px;
+    }
+    .hero {
+      position: relative;
+      margin: 8px 0 28px;
+      background: #0d120c;
+      border: 1px solid #4a3d2a;
+    }
+    .hero img {
+      width: 100%;
+      height: auto;
+      max-height: 78vh;
+      object-fit: contain;
+      display: block;
+      background: #0d120c;
+    }
+    .hero h1 {
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.02em;
+      color: #f3ead7;
+      text-shadow: 0 2px 10px #000;
+    }
+    .hero-note {
+      position: absolute;
+      right: 18px;
+      bottom: 16px;
+      left: 18px;
+      margin: 0;
+      padding: 8px 12px;
+      background: rgba(18, 15, 12, 0.82);
+      font-family: Segoe UI, sans-serif;
+      font-size: 16px;
+      color: #e6d3a8;
+    }
+    .around {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .tagline { font-size: 24px; color: #e6d3a8; margin: 0 0 16px; }
+    h2 { font-size: 24px; margin: 28px 0 12px; color: #f0d9a0; }
+    h3 { font-size: 20px; margin: 22px 0 10px; color: #e6d3a8; }
+    p, li { font-size: 20px; line-height: 1.45; }
+    .disclaimer {
+      margin-top: 18px;
+      font-family: Segoe UI, sans-serif;
+      font-size: 16px;
+      color: #cfc3ad;
+    }
+    .disclaimer img {
+      width: 22px;
+      height: 22px;
+      vertical-align: -5px;
+      margin: 0 6px 0 2px;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; list-style: none; }
+    .tags li {
+      font-family: Segoe UI, sans-serif;
+      font-size: 16px;
+      background: #2c261e;
+      border: 1px solid #6d5a3a;
+      padding: 6px 12px;
+    }
+    .pending {
+      border: 1px dashed #6d5a3a;
+      background: #241e18;
+      padding: 28px 24px;
+      font-family: Segoe UI, sans-serif;
+      font-size: 22px;
+      color: #e6d3a8;
+    }
+    .note { font-family: Segoe UI, sans-serif; font-size: 16px; color: #b9ad98; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    figure {
+      margin: 0;
+      background: #120f0c;
+      border: 1px solid #4a3d2a;
+    }
+    .grid img { width: 100%; height: 240px; object-fit: contain; display: block; background: #1a1612; }
+    figcaption {
+      font-family: Segoe UI, sans-serif;
+      font-size: 16px;
+      padding: 10px 12px 12px;
+      color: #d8cbb4;
+    }
+    .like {
+      display: inline-block;
+      margin: 0 12px 10px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: #9a8d78;
+      font-family: Segoe UI, sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .like[aria-pressed="true"] { color: #c4a46a; cursor: default; }
+    .hero .like { margin: 8px 0 0 18px; }
+    .poll { margin: 8px 0 18px; }
+    .poll label {
+      display: block;
+      margin: 8px 0;
+      font-family: Segoe UI, sans-serif;
+      font-size: 18px;
+      color: #e6d3a8;
+    }
+    .poll button {
+      margin-top: 8px;
+      padding: 6px 12px;
+      border: 1px solid #6d5a3a;
+      background: #2c261e;
+      color: #f3ead7;
+      font-family: Segoe UI, sans-serif;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+  <script src="vote-config.js"></script>
+</head>
+<body>
+  <main>
+    <div class="status">DRAFT FOR REVIEW — NOT POSTED — NOT PUBLISHED</div>
+    <p class="note">There is no planned release date yet. This draft does not set a release date, a countdown, or a release timeline.</p>
+
+    <section class="hero">
+      <h1>Bones to Stone</h1>
+      <img src="screenshots/main-menu-current.png" alt="Current live main menu">
+      <p class="hero-note">Live main menu capture. This is the current GameStart menu, not the planned layered forest hero.</p>
+    </section>
+
+    <div class="around">
+      <div>
+        <p class="tagline">A small camp, a wide land, and the next thing the tribe can learn.</p>
+        <h2>Description</h2>
+        <p>Bones to Stone is a real-time strategy and tribe-building game set in a 3D world, with 2D animated characters, fauna, and interface. Lead a camp across that living world, gather what the land offers, and grow from a first hearth toward a lasting settlement. The character, fauna, and interface art is original cartoon work in a classic slapstick spirit. A study tree and a tech tree open new work as the tribe learns. The interface has two presentations: a polished user mode and a plain dev mode. Fauna and scenario scenes use short animations. The camp tracks sickness and keeps a save of the run. The living world includes both fauna and flora.</p>
+        <h2>Game Credits</h2>
+        <p class="disclaimer">Designer: William C.</p>
+        <p class="disclaimer">Built with <img src="icons/cursor-icon.svg" alt="Cursor icon"> Cursor and <img src="icons/grok-icon.svg" alt="Grok icon"> Grok Build</p>
+      </div>
+      <div>
+        <h2>Proposed itch.io classification</h2>
+        <p>Genre: RTS (Real-Time Strategy)</p>
+        <p class="note">itch.io's official genre list has Strategy, not RTS. When a page is later saved, the site genre would be Strategy, and RTS stays as a tag.</p>
+        <p class="note">Ambient weather visuals and weather gameplay both stay. Flora is named in the description rather than as a tag.</p>
+        <ul class="tags">
+          <li>3D</li>
+          <li>cartoon</li>
+          <li>simulation</li>
+          <li>animation</li>
+          <li>indie</li>
+          <li>RTS</li>
+          <li>weather</li>
+          <li>fauna</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>Game Mechanics</h2>
+    <p>Bones to Stone is being built as one base game. You start a new game, play that same game, and finish it. Three ways to win can be chosen at the start: wipe out the enemy, hold the most cities, or lead in population. Those are win conditions for the one game.</p>
+    <p>A study tree and a tech tree are the path for tools, discoveries, and tactics. Studies open new work as the tribe learns, from a first tent and campfire toward farming, building, and later crafts. Unlocking a study plays a short cartoon vignette.</p>
+    <p>The interface has two presentations on the same bones: a polished user mode in stone and ivy, and a plain dev mode. Both are meant to stay easy to read and easy to navigate.</p>
+    <p>The world is 3D. Characters, fauna, and the interface are 2D cartoon animation, original art in a slapstick spirit. The living scene being built toward is layered ambient motion: clouds drifting, foliage swaying in the wind, and fauna moving through the camp and the land.</p>
+    <p>Weather belongs in the game twice. Ambient weather is the look of the world: day and night, fog, clouds, rain, and storm. Weather is also play: storms, fire, and disasters that change the land and the camp.</p>
+    <p>Tribes meet, trade, and fight. Friendly encounters already include traders, gifts, and peace offers. Lasting trade agreements between civilizations, and a short animation vignette for each combat scenario, are part of the build still ahead.</p>
+    <p>The camp tracks sickness, and healers can treat it. A save keeps the run. Fauna and flora are living parts of the world: animals to hunt or avoid, and plants and ground cover across the biomes.</p>
+    <p class="note">This section describes the game being built. Several of these pieces are in the current build. The layered menu scene, finished character animation, civilization trade agreements, and scenario vignettes are still in progress.</p>
+
+    <p><a href="poll.html">Open the artwork poll page</a></p>
+    <h2>Community poll for artwork direction</h2>
+    <p class="note">This poll is for review only. It is not on a published itch.io page. Votes stay in this browser until the cloud agent vote layer is connected.</p>
+    <form class="poll" id="art-poll">
+      <label><input type="radio" name="art" value="cartoon"> Current Looney Tunes-inspired 2D cartoon, with lean muscle and family-friendly comedy</label>
+      <label><input type="radio" name="art" value="grounded"> More realistic, grounded tribal illustration</label>
+      <label><input type="radio" name="art" value="painterly"> Painterly fantasy</label>
+      <button type="submit">Vote</button>
+      <p class="note" id="art-poll-status">No vote recorded yet.</p>
+    </form>
+
+    <h2>Concept Art</h2>
+    <p class="note">Full scene compositions and polished UI only. Green-background sketches and plain isolated character studies are left out. This section is for review and is not an itch.io upload.</p>
+    <div class="grid">
+      <figure>
+        <img src="concept/camp-invitation.jpg" alt="Camp invitation scene">
+        <figcaption>camp-invitation.jpg — camp scene</figcaption>
+      </figure>
+      <figure>
+        <img src="concept/menu-bg-gathering-01.jpg" alt="Camp gathering with rabbit">
+        <figcaption>menu-bg-gathering-01.jpg — rabbit in a camp scene</figcaption>
+      </figure>
+      <figure>
+        <img src="concept/skull-menu-campfire-01.jpg?v=wolf" alt="Day camp music scene">
+        <figcaption>skull-menu-campfire-01.jpg — day camp scene, wolf draped over the drummer</figcaption>
+      </figure>
+      <figure>
+        <img src="concept/skull-menu-campfire-02.jpg" alt="Night camp scene">
+        <figcaption>skull-menu-campfire-02.jpg — night camp scene</figcaption>
+      </figure>
+      <figure>
+        <img src="concept/skull-menu-campfire-03.jpg" alt="Sunset camp scene">
+        <figcaption>skull-menu-campfire-03.jpg — sunset camp scene</figcaption>
+      </figure>
+      <figure>
+        <img src="concept/anim-forest-clearing.jpg" alt="Forest clearing environment">
+        <figcaption>anim-forest-clearing.jpg — forest clearing</figcaption>
+      </figure>
+    </div>
+    <h2>UI</h2>
+    <div class="pending">New HUD concept — coming soon.</div>
+    <p class="note">The old HUD layout and order plate are off this draft. The new HUD graphic will replace this placeholder when it is provided.</p>
+    <p class="note">The stone start plate is off this page. No forest-background start plate with the dinosaur was found. No GIF or other animated forest scene exists. Not included: green-background sketches, pale isolated rabbit, fox, deer, and tribe sheets, chase stills with a long-eared rabbit, and the idle menu plate with a dinosaur peek. No finished full scene shows the updated one-canine caveman or the bear in the bushes.</p>
+
+    <h2>Teaser images</h2>
+    <div class="pending">Teaser images are not attached.</div>
+    <p class="note">No images are attached. Green-background concept sketches are not used. Uploads wait until more finished artwork is ready.</p>
+
+    <h2>Animations</h2>
+    <p class="note">Work in progress. These loops are assembled from the key poses that exist. The frames are sparse, so the motion jumps. Most character poses are still on green.</p>
+
+    <h3>Rabbit escape, left and right</h3>
+    <div class="grid">
+      <figure><img src="gifs/rabbit-escape-left.gif" alt="Rabbit escape left loop"><figcaption>rabbit-escape-left.gif — crouch, hop, then sit. The sit pose is labeled turn, and it is not a turn-around.</figcaption></figure>
+      <figure><img src="gifs/rabbit-escape-right.gif" alt="Rabbit escape right loop"><figcaption>rabbit-escape-right.gif — crouch, hop, then sit. The sit pose is labeled turn, and it is not a turn-around.</figcaption></figure>
+      <figure><img src="gifs/rabbit-escape-facings.gif" alt="Rabbit escape left and right loop"><figcaption>rabbit-escape-facings.gif — left facing, then right facing. No in-between turn frames exist.</figcaption></figure>
+    </div>
+    <p class="note">No turn-around in-between frames exist. These loops use the available key poses only.</p>
+
+    <h3>Caveman, grumpy, one long canine</h3>
+    <div class="grid">
+      <figure><img src="gifs/caveman-grumpy.gif" alt="Caveman grumpy loop"><figcaption>caveman-grumpy.gif — grumpy still, then frustration still. Still bulky. The single long canine is not reliable.</figcaption></figure>
+    </div>
+    <p class="note">No finished caveman animation strip exists. This loop only swaps the two available stills.</p>
+
+    <h3>Bear scare, cub then mama</h3>
+    <div class="grid">
+      <figure><img src="gifs/bear-cub-peek.gif" alt="Bear cub peek loop"><figcaption>bear-cub-peek.gif — closed bush, cub peek start, then the older cub peek.</figcaption></figure>
+    </div>
+    <p class="note">The cub-then-mama sequence was not made. There is no mama bear frame, and no two-bush part.</p>
+
+    <h3>Layered hero scene plan</h3>
+    <div class="grid">
+      <figure><img src="concept/anim-forest-clearing.jpg" alt="Forest clearing placeholder"><figcaption>anim-forest-clearing.jpg — static placeholder</figcaption></figure>
+    </div>
+    <p class="note">Planned layers, not built: sky and clouds drifting slowly, trees and foliage swaying on their own, then camp people and fauna on top. Those three composite into one loop. The static forest clearing stays until that loop exists.</p>
+  </main>
+  <script>
+    (function () {
+      function fileName(src) {
+        var clean = (src || "").split("?")[0];
+        var parts = clean.split("/");
+        return parts[parts.length - 1];
+      }
+      function paint(button, info) {
+        var count = info && typeof info.count === "number" ? info.count : 0;
+        var liked = !!(info && info.liked);
+        button.textContent = (liked ? "Liked" : "Like") + " · " + count;
+        button.setAttribute("aria-pressed", liked ? "true" : "false");
+        button.disabled = liked;
+      }
+      var images = document.querySelectorAll("main img");
+      var buttons = [];
+      for (var i = 0; i < images.length; i++) {
+        var img = images[i];
+        if (img.closest(".disclaimer")) continue;
+        var name = fileName(img.getAttribute("src"));
+        if (!name) continue;
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "like";
+        button.setAttribute("data-image", name);
+        button.setAttribute("aria-pressed", "false");
+        paint(button, { count: 0, liked: false });
+        var host = img.closest("figure") || img.parentNode;
+        if (img.closest("figure")) host.appendChild(button);
+        else img.insertAdjacentElement("afterend", button);
+        buttons.push(button);
+      }
+      function readLikes() {
+        try { return JSON.parse(localStorage.getItem("bones-review-likes") || "{}"); }
+        catch (error) { return {}; }
+      }
+      function refresh() {
+        var saved = readLikes();
+        for (var b = 0; b < buttons.length; b++) {
+          var name = buttons[b].getAttribute("data-image");
+          var entry = saved[name] || { count: 0, liked: false };
+          paint(buttons[b], entry);
+        }
+      }
+      for (var n = 0; n < buttons.length; n++) {
+        buttons[n].addEventListener("click", function (event) {
+          var button = event.currentTarget;
+          if (button.disabled) return;
+          var name = button.getAttribute("data-image");
+          var saved = readLikes();
+          if (saved[name] && saved[name].liked) return;
+          saved[name] = { count: ((saved[name] && saved[name].count) || 0) + 1, liked: true };
+          localStorage.setItem("bones-review-likes", JSON.stringify(saved));
+          console.log("Like stub, local only:", name, saved[name].count);
+          refresh();
+        });
+      }
+      refresh();
+    })();
+    (function () {
+      var form = document.getElementById("art-poll");
+      var status = document.getElementById("art-poll-status");
+      if (!form || !status) return;
+      function readPoll() {
+        try { return JSON.parse(localStorage.getItem("bones-review-poll") || "{}"); }
+        catch (error) { return {}; }
+      }
+      function show(data) {
+        var counts = data.counts || {};
+        var line = "Cartoon " + (counts.cartoon || 0) + ", grounded " + (counts.grounded || 0) + ", painterly " + (counts.painterly || 0) + ". Local stub only.";
+        if (data.voted) {
+          line = "Your vote is recorded in this browser. " + line;
+          var inputs = form.querySelectorAll("input");
+          for (var i = 0; i < inputs.length; i++) inputs[i].disabled = true;
+          form.querySelector("button").disabled = true;
+        }
+        status.textContent = line;
+      }
+      function load() {
+        show(readPoll());
+      }
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var picked = form.querySelector("input[name=art]:checked");
+        if (!picked) {
+          status.textContent = "Choose one artwork direction first.";
+          return;
+        }
+        var data = readPoll();
+        if (data.voted) {
+          show(data);
+          return;
+        }
+        data.counts = data.counts || { cartoon: 0, grounded: 0, painterly: 0 };
+        data.counts[picked.value] = (data.counts[picked.value] || 0) + 1;
+        data.voted = picked.value;
+        localStorage.setItem("bones-review-poll", JSON.stringify(data));
+        console.log("Poll stub, local only:", picked.value);
+        show(data);
+      });
+      load();
+    })();
+  </script>
+</body>
+</html>

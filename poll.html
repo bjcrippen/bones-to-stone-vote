@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bones to Stone — artwork direction poll</title>
+  <script src="vote-config.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #1b1712;
+      color: #f3ead7;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 40px 72px;
+    }
+    .status {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 6px 12px;
+      border: 1px solid #c4a46a;
+      color: #c4a46a;
+      font-family: Segoe UI, sans-serif;
+      font-size: 16px;
+    }
+    h1 { font-size: 32px; margin: 8px 0 12px; }
+    h2 { font-size: 24px; margin: 28px 0 12px; color: #f0d9a0; }
+    p, li { font-size: 20px; line-height: 1.45; }
+    .note { font-family: Segoe UI, sans-serif; font-size: 16px; color: #b9ad98; }
+    a { color: #e6d3a8; }
+    .poll label {
+      display: block;
+      margin: 12px 0;
+      padding: 12px 14px;
+      border: 1px solid #4a3d2a;
+      background: #120f0c;
+      font-family: Segoe UI, sans-serif;
+      font-size: 18px;
+      color: #e6d3a8;
+    }
+    .count {
+      display: block;
+      margin-top: 6px;
+      color: #c4a46a;
+      font-size: 16px;
+    }
+    button {
+      margin-top: 8px;
+      padding: 8px 14px;
+      border: 1px solid #6d5a3a;
+      background: #2c261e;
+      color: #f3ead7;
+      font-family: Segoe UI, sans-serif;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:disabled { cursor: default; color: #9a8d78; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="status">DRAFT FOR REVIEW — NOT POSTED — NOT PUBLISHED</div>
+    <h1>Bones to Stone</h1>
+    <p><a href="review-v2.html">Back to the review page</a></p>
+    <h2>Community poll for artwork direction</h2>
+    <p class="note">Votes stay in this browser for now. The shared cloud count is not connected yet.</p>
+    <form id="art-poll">
+      <label>
+        <input type="radio" name="art" value="cartoon">
+        Current Looney Tunes-inspired 2D cartoon, with lean muscle definition and family-friendly comedy
+        <span class="count" data-count="cartoon">0 votes</span>
+      </label>
+      <label>
+        <input type="radio" name="art" value="grounded">
+        More realistic, grounded tribal illustration
+        <span class="count" data-count="grounded">0 votes</span>
+      </label>
+      <label>
+        <input type="radio" name="art" value="painterly">
+        Painterly fantasy
+        <span class="count" data-count="painterly">0 votes</span>
+      </label>
+      <button type="submit">Vote</button>
+      <p class="note" id="art-poll-status">No vote recorded yet.</p>
+    </form>
+  </main>
+  <script>
+    (function () {
+      var form = document.getElementById("art-poll");
+      var status = document.getElementById("art-poll-status");
+      function show(data) {
+        var counts = data.counts || {};
+        ["cartoon", "grounded", "painterly"].forEach(function (choice) {
+          var node = form.querySelector('[data-count="' + choice + '"]');
+          var n = counts[choice] || 0;
+          node.textContent = n + (n === 1 ? " vote" : " votes");
+        });
+        if (data.voted) {
+          status.textContent = "Your vote is recorded.";
+          var inputs = form.querySelectorAll("input");
+          for (var i = 0; i < inputs.length; i++) inputs[i].disabled = true;
+          form.querySelector("button").disabled = true;
+        }
+      }
+      function readPoll() {
+        try { return JSON.parse(localStorage.getItem("bones-review-poll") || "{}"); }
+        catch (error) { return {}; }
+      }
+      function load() {
+        show(readPoll());
+      }
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var picked = form.querySelector("input[name=art]:checked");
+        if (!picked) {
+          status.textContent = "Choose one artwork direction first.";
+          return;
+        }
+        var data = readPoll();
+        if (data.voted) {
+          show(data);
+          return;
+        }
+        data.counts = data.counts || { cartoon: 0, grounded: 0, painterly: 0 };
+        data.counts[picked.value] = (data.counts[picked.value] || 0) + 1;
+        data.voted = picked.value;
+        localStorage.setItem("bones-review-poll", JSON.stringify(data));
+        console.log("Poll stub, local only:", picked.value);
+        show(data);
+      });
+      load();
+    })();
+  </script>
+</body>
+</html>
